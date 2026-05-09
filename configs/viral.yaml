@@ -1,0 +1,88 @@
+# Viral Engagement Configuration  
+# Maximum engagement bait — hook text, emoji reactions, everything loud
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  codec: libx264
+  crf: 23
+  preset: fast
+  format: mp4
+  max_duration: 30     # Super short = more replays
+  min_duration: 8
+
+subtitles:
+  enabled: true
+  style: word_by_word   # Word-by-word pop animation
+  font: Impact
+  font_size: 60
+  primary_color: "&H00FFFFFF"
+  outline_color: "&H00000000"
+  outline_width: 5
+  shadow_offset: 3
+  position: center      # Center for max visibility
+  margin_v: 100
+  highlight_color: "&H0000FFFF"  # Cyan highlight
+  background_enabled: true
+  background_color: "&H80000000"
+
+overlays:
+  enabled: true
+  types:
+    - progress_bar
+    - hook_text
+    - watermark
+    - emoji_reactions
+  progress_bar:
+    position: top
+    height: 6
+    color: "#FF0050"
+    animated: true
+  hook_text:
+    enabled: true
+    font_size: 42
+    color: "#FFFF00"       # Yellow hook text
+    stroke_color: "#000000"
+    stroke_width: 3
+    position: top_third
+    duration: 4
+  watermark:
+    enabled: true
+    text: "@yourusername"
+    font_size: 28
+    color: "#FFFFFF"
+    opacity: 0.7
+    position: bottom_right
+  emoji_reactions:
+    enabled: true
+    emoji: ["🔥", "😱", "💀", "😂", "❤️", "😭", "🤯", "👀"]
+    size: 100
+    position: random
+
+trends:
+  sources:
+    - tiktok
+    - instagram_reels
+  cache_hours: 3
+  min_trend_score: 40      # More trends = more variety
+
+audio:
+  normalize: true
+  target_loudness: -12     # Louder!
+  fade_in: 0.2
+  fade_out: 0.5
+  mix_original: false      # Replace audio entirely
+
+crop:
+  mode: center             # Simple center crop, fast
+
+batch:
+  max_concurrent: 4        # More parallel processing
+  output_dir: ./output
+  naming: "viral_{clip_name}_{timestamp}"
+
+logging:
+  level: WARNING           # Less noise
+  file: ./logs/shortfactory.log
+  console: true

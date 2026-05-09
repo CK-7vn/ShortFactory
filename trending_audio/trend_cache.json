@@ -1,0 +1,349 @@
+{
+  "trends": [
+    {
+      "name": "Emotional Piano",
+      "source": "tiktok",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 90,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "emotional",
+        "dramatic",
+        "sad"
+      ],
+      "description": "Emotional piano background",
+      "fetched_at": "2026-05-09T19:54:43.436744"
+    },
+    {
+      "name": "Upbeat Funk Bass",
+      "source": "tiktok",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 88,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "upbeat",
+        "fun",
+        "energetic"
+      ],
+      "description": "Funky bass-driven beat",
+      "fetched_at": "2026-05-09T19:54:43.436793"
+    },
+    {
+      "name": "Suspense Build",
+      "source": "tiktok",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 85,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "suspense",
+        "thriller",
+        "dramatic"
+      ],
+      "description": "Building suspense music",
+      "fetched_at": "2026-05-09T19:54:43.436797"
+    },
+    {
+      "name": "Lo-fi Chill Beat",
+      "source": "tiktok",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 82,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "lofi",
+        "chill",
+        "relaxed"
+      ],
+      "description": "Lo-fi hip hop beat",
+      "fetched_at": "2026-05-09T19:54:43.436801"
+    },
+    {
+      "name": "Epic Orchestral Hit",
+      "source": "tiktok",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 80,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "epic",
+        "dramatic",
+        "action"
+      ],
+      "description": "Big orchestral moment",
+      "fetched_at": "2026-05-09T19:54:43.436805"
+    },
+    {
+      "name": "Vocal Hook - Oh No",
+      "source": "tiktok",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 92,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "vocal",
+        "meme",
+        "funny"
+      ],
+      "description": "Oh no / oh oh oh vocal hook",
+      "fetched_at": "2026-05-09T19:54:43.436808"
+    },
+    {
+      "name": "Synthwave Retro",
+      "source": "tiktok",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 78,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "retro",
+        "synthwave",
+        "80s"
+      ],
+      "description": "80s synthwave track",
+      "fetched_at": "2026-05-09T19:54:43.436811"
+    },
+    {
+      "name": "Phone Ringing",
+      "source": "tiktok",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 75,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "sfx",
+        "alert",
+        "dramatic"
+      ],
+      "description": "Ringtone sound effect",
+      "fetched_at": "2026-05-09T19:54:43.436818"
+    },
+    {
+      "name": "Plot Twist Sting",
+      "source": "tiktok",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 87,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "twist",
+        "dramatic",
+        "reveal"
+      ],
+      "description": "Plot twist reveal sound",
+      "fetched_at": "2026-05-09T19:54:43.436822"
+    },
+    {
+      "name": "Heartbeat Accelerating",
+      "source": "tiktok",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 83,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "tension",
+        "suspense",
+        "fear"
+      ],
+      "description": "Speeding up heartbeat",
+      "fetched_at": "2026-05-09T19:54:43.436826"
+    },
+    {
+      "name": "Dramatic Violin",
+      "source": "youtube_shorts",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 88,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "dramatic",
+        "classical",
+        "intense"
+      ],
+      "description": null,
+      "fetched_at": "2026-05-09T19:54:45.348373"
+    },
+    {
+      "name": "Bass Drop",
+      "source": "youtube_shorts",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 85,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "bass",
+        "drop",
+        "hype"
+      ],
+      "description": null,
+      "fetched_at": "2026-05-09T19:54:45.348404"
+    },
+    {
+      "name": "Acoustic Guitar Chill",
+      "source": "youtube_shorts",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 80,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "acoustic",
+        "chill",
+        "peaceful"
+      ],
+      "description": null,
+      "fetched_at": "2026-05-09T19:54:45.348410"
+    },
+    {
+      "name": "Horror Ambience",
+      "source": "youtube_shorts",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 82,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "horror",
+        "scary",
+        "dark"
+      ],
+      "description": null,
+      "fetched_at": "2026-05-09T19:54:45.348415"
+    },
+    {
+      "name": "Nostalgic 8-bit",
+      "source": "youtube_shorts",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 78,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "retro",
+        "gaming",
+        "8bit"
+      ],
+      "description": null,
+      "fetched_at": "2026-05-09T19:54:45.348419"
+    },
+    {
+      "name": "Aesthetic Piano",
+      "source": "instagram_reels",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 88,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "aesthetic",
+        "piano",
+        "moody"
+      ],
+      "description": null,
+      "fetched_at": "2026-05-09T19:54:45.364022"
+    },
+    {
+      "name": "Tropical House",
+      "source": "instagram_reels",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 84,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "tropical",
+        "summer",
+        "upbeat"
+      ],
+      "description": null,
+      "fetched_at": "2026-05-09T19:54:45.364046"
+    },
+    {
+      "name": "Dark Trap Beat",
+      "source": "instagram_reels",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 80,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "trap",
+        "dark",
+        "hiphop"
+      ],
+      "description": null,
+      "fetched_at": "2026-05-09T19:54:45.364050"
+    },
+    {
+      "name": "Indie Folk",
+      "source": "instagram_reels",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 76,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "indie",
+        "folk",
+        "acoustic"
+      ],
+      "description": null,
+      "fetched_at": "2026-05-09T19:54:45.364056"
+    },
+    {
+      "name": "EDM Build Up",
+      "source": "instagram_reels",
+      "url": null,
+      "audio_url": null,
+      "local_path": null,
+      "trend_score": 82,
+      "uses_count": null,
+      "duration": null,
+      "tags": [
+        "edm",
+        "build",
+        "energetic"
+      ],
+      "description": null,
+      "fetched_at": "2026-05-09T19:54:45.364060"
+    }
+  ],
+  "last_fetch": {
+    "tiktok": "2026-05-09T19:54:43.437737",
+    "youtube_shorts": "2026-05-09T19:54:45.350115",
+    "instagram_reels": "2026-05-09T19:54:45.365317"
+  }
+}

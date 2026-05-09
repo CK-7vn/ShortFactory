@@ -1,0 +1,75 @@
+# Cinematic Short Configuration
+# For dramatic, movie-clips style shorts with minimal UI clutter
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  codec: libx264
+  crf: 20           # Higher quality
+  preset: slow      # Better compression
+  format: mp4
+  max_duration: 45   # Shorter = more punch
+  min_duration: 10
+
+subtitles:
+  enabled: true
+  style: bold_highlight    # Bold highlighted word, rest dimmed
+  font: Montserrat-Bold
+  font_size: 56
+  primary_color: "&H00FFFFFF"
+  outline_color: "&H00000000"
+  shadow_color: "&H80000000"
+  outline_width: 4
+  shadow_offset: 2
+  position: bottom
+  margin_v: 120
+  highlight_color: "&H00FF4444"  # Red highlight for dramatic feel
+  background_enabled: true
+  background_color: "&H70000000"
+  background_padding: 12
+
+overlays:
+  enabled: true
+  types:
+    - progress_bar
+  progress_bar:
+    position: top
+    height: 3
+    color: "#FF0000"
+  hook_text:
+    enabled: false    # No hook text — let the clip speak
+
+trends:
+  sources:
+    - tiktok
+    - youtube_shorts
+  cache_hours: 4
+  min_trend_score: 60
+
+clips:
+  database: ./clip_database.json
+  source_dir: ./clips
+  auto_tag: true
+
+audio:
+  normalize: true
+  target_loudness: -14
+  fade_in: 0.3
+  fade_out: 0.8
+  mix_original: true        # Keep original movie audio underneath
+  original_volume: 0.2
+
+crop:
+  mode: smart
+  face_detect_enabled: true
+
+batch:
+  max_concurrent: 2
+  output_dir: ./output
+  naming: "{clip_name}_{trend_name}_{timestamp}"
+
+logging:
+  level: INFO
+  file: ./logs/shortfactory.log
+  console: true
