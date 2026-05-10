@@ -1,28 +1,31 @@
 #!/usr/bin/env python3
-"""ShortFactory — Automated short-form trending video generator.
+"""ShortFactory V2 — Autonomous short-form trending video generator.
 
 Usage:
     python src/main.py [command] [options]
 
 Commands:
+    status          Show system status
+    hunt            Search and download clips
+    run             Run autonomous pipeline for a niche
+    niche           Manage niche profiles (create, list, templates)
     trends          Fetch trending audio
-    clips           Manage clip database (index, list, search, stats)
+    clips           Manage clip database
     subtitles       Generate subtitles for clips
-    generate        Generate a single short
-    batch           Run full batch pipeline
-    status          Show system status and dependencies
+    generate        Generate a single short manually
 
-Options:
-    --config PATH   Configuration file (default: configs/default.yaml)
-    --clip-dir DIR  Clip source directory
-    --output DIR    Output directory
-    --max N         Maximum number of shorts to generate
-    --no-trends     Skip trend fetching
-    --no-subs       Skip subtitle generation
-    --hook TEXT     Hook text overlay
-    --watermark TEXT Watermark text
-    --verbose       Enable verbose logging
-    --help          Show this help message
+Examples:
+    # List available niche templates
+    python src/main.py niche templates
+
+    # Create a niche from template
+    python src/main.py niche create --name my_movie_clips --template movie_clips
+
+    # Run autonomous pipeline
+    python src/main.py run --niche my_movie_clips --count 5
+
+    # Hunt for clips
+    python src/main.py hunt --query "dramatic villain speech" --source clipcafe --download 3
 """
 
 import sys
@@ -30,7 +33,6 @@ import argparse
 import logging
 from pathlib import Path
 
-# Add parent to path for imports
 sys.path.insert(0, str(Path(__file__).parent))
 
 from utils.common import load_config, setup_logging, check_ffmpeg, check_whisper, ensure_dir
@@ -38,35 +40,199 @@ from utils.common import load_config, setup_logging, check_ffmpeg, check_whisper
 
 def cmd_status(args):
     """Show system status."""
-    print("\n🎬 ShortFactory Status")
-    print("=" * 40)
-    
-    # FFmpeg
-    ffmpeg_ok = check_ffmpeg()
-    print(f"  FFmpeg:       {'✅ Available' if ffmpeg_ok else '❌ Not found'}")
-    
-    # Whisper
-    whisper_ok = check_whisper()
-    print(f"  Whisper:      {'✅ Available' if whisper_ok else '❌ Not found'}")
-    
-    # Config
     config = load_config(args.config)
-    print(f"  Config:       {'✅ Loaded' if config else '❌ Missing'}")
     
-    # Clip directory
+    print("\n🎬 ShortFactory V2 — Status")
+    print("=" * 45)
+    
+    print(f"  FFmpeg:        {'✅ Available' if check_ffmpeg() else '❌ Not found'}")
+    print(f"  Whisper:       {'✅ Available' if check_whisper() else '❌ Not found'}")
+    print(f"  Config:        {'✅ Loaded' if config else '❌ Missing'}")
+    
+    # Check sources
+    from sources.manager import SourceManager
+    sources = SourceManager(config)
+    available = sources.get_available_sources()
+    print(f"  Clip Sources:  {', '.join(available) if available else '❌ None configured'}")
+    
+    # Check niches
+    from niche.manager import NicheManager
+    niches = NicheManager()
+    niche_list = niches.list_niches()
+    print(f"  Niches:        {len(niche_list)} configured")
+    
+    # Clip dir
     clip_dir = Path(args.clip_dir or config.get("clips", {}).get("source_dir", "./clips"))
-    print(f"  Clip Dir:     {'✅ ' + str(clip_dir) if clip_dir.exists() else '❌ Not found: ' + str(clip_dir)}")
+    print(f"  Clip Dir:      {'✅ ' + str(clip_dir) if clip_dir.exists() else '❌ Not found'}")
     
-    # Output directory
+    # Downloads
+    dl_dir = Path(config.get("download_dir", "./downloads"))
+    dl_count = len(list(dl_dir.glob("*.mp4"))) if dl_dir.exists() else 0
+    print(f"  Downloads:     {dl_count} clips in {dl_dir}")
+    
+    # Output
     output_dir = Path(args.output or config.get("batch", {}).get("output_dir", "./output"))
-    print(f"  Output Dir:   {output_dir} {'(exists)' if output_dir.exists() else '(will create)'}")
+    out_count = len(list(output_dir.glob("*.mp4"))) if output_dir.exists() else 0
+    print(f"  Output:        {out_count} shorts in {output_dir}")
     
     print()
     return 0
 
 
+def cmd_niche(args):
+    """Manage niche profiles."""
+    config = load_config(args.config)
+    setup_logging(args.verbose)
+    
+    from niche.manager import NicheManager, NICHE_TEMPLATES
+    manager = NicheManager()
+    
+    action = args.niche_action or "list"
+    
+    if action == "list":
+        niches = manager.list_niches()
+        if not niches:
+            print("\n  No niches configured. Create one with:")
+            print("    python src/main.py niche create --name my_clips --template movie_clips")
+            return 0
+        
+        print(f"\n  📋 {len(niches)} Niche(s):\n")
+        for n in niches:
+            print(f"  • {n.name} — {n.display_name}")
+            print(f"    {n.description}")
+            print(f"    Sources: {', '.join(n.clip_sources)} | "
+                  f"Posts/day: {n.posts_per_day} | "
+                  f"Style: {n.overlay_style}")
+            print()
+    
+    elif action == "templates":
+        print("\n  📋 Available Niche Templates:\n")
+        for name, desc in manager.list_templates().items():
+            print(f"  • {name:20s} — {desc}")
+        print()
+    
+    elif action == "create":
+        if not args.name:
+            print("  Usage: niche create --name <niche_name> --template <template>")
+            return 1
+        
+        template = args.template
+        if not template:
+            print(f"  Creating niche '{args.name}' without template (default settings)")
+        
+        niche = manager.create_niche(args.name, template=template)
+        print(f"\n  ✅ Created niche: {niche.name}")
+        print(f"     Display name: {niche.display_name}")
+        print(f"     Sources: {', '.join(niche.clip_sources)}")
+        print(f"     Posts/day: {niche.posts_per_day}")
+    
+    elif action == "show":
+        if not args.name:
+            print("  Usage: niche show --name <niche_name>")
+            return 1
+        niche = manager.get_niche(args.name)
+        if not niche:
+            print(f"  Niche '{args.name}' not found")
+            return 1
+        print(f"\n  📋 {niche.name} — {niche.display_name}")
+        print(f"  {niche.description}")
+        print(f"  Sources: {', '.join(niche.clip_sources)}")
+        print(f"  Search queries: {', '.join(niche.search_queries[:5])}")
+        print(f"  Moods: {', '.join(niche.moods)}")
+        print(f"  Hooks: {len(niche.hook_templates)} templates")
+        print(f"  Posts/day: {niche.posts_per_day} at {', '.join(niche.posting_times)}")
+        print(f"  Max duration: {niche.max_clip_duration}s")
+        print(f"  Hashtags: {' '.join(niche.hashtags[:5])}")
+    
+    return 0
+
+
+def cmd_hunt(args):
+    """Search and download clips."""
+    config = load_config(args.config)
+    setup_logging(args.verbose)
+    
+    from sources.manager import SourceManager
+    sources = SourceManager(config)
+    
+    source = args.source or "clipcafe"
+    
+    print(f"\n🔍 Hunting clips: '{args.query}' on {source}")
+    print("-" * 45)
+    
+    clips = sources.search(args.query, sources=[source], limit=args.limit or 10)
+    
+    if not clips:
+        print("  No clips found.")
+        return 1
+    
+    print(f"\n  Found {len(clips)} clips:\n")
+    for i, clip in enumerate(clips, 1):
+        lic_icon = {"cc0": "🟢", "cc_by": "🟢", "royalty_free": "🟡", 
+                    "user_generated": "🟡", "copyright": "🔴"}.get(clip.license, "⚪")
+        print(f"  {i}. {lic_icon} {clip.title}")
+        print(f"     Duration: {clip.duration:.0f}s | Source: {clip.source} | License: {clip.license}")
+        if clip.movie_title:
+            print(f"     Movie: {clip.movie_title}")
+        if clip.transcript:
+            preview = clip.transcript[:80] + ("..." if len(clip.transcript) > 80 else "")
+            print(f"     Quote: \"{preview}\"")
+        print()
+    
+    # Download if requested
+    if args.download and args.download > 0:
+        print(f"  📥 Downloading {args.download} clip(s)...")
+        for clip in clips[:args.download]:
+            path = sources.download(clip)
+            if path:
+                print(f"     ✅ {Path(path).name}")
+            else:
+                print(f"     ❌ Failed to download: {clip.title}")
+    
+    return 0
+
+
+def cmd_run(args):
+    """Run autonomous pipeline."""
+    config = load_config(args.config)
+    setup_logging(args.verbose)
+    
+    from v2 import ShortFactoryV2
+    factory = ShortFactoryV2(config)
+    
+    niche = args.niche
+    count = args.count or 5
+    
+    print(f"\n🚀 Running ShortFactory V2")
+    print(f"   Niche: {niche}")
+    print(f"   Count: {count}")
+    print()
+    
+    results = factory.run(niche, count)
+    
+    if not results:
+        print("\n  No shorts generated. Check your niche configuration and clip sources.")
+        return 1
+    
+    print(f"\n{'='*50}")
+    print(f"RESULTS — {sum(1 for r in results if r.success)}/{len(results)} successful\n")
+    
+    for r in results:
+        icon = "✅" if r.success else "❌"
+        print(f"  {icon} {r.title}")
+        if r.output_path:
+            print(f"     → {r.output_path}")
+        print(f"     Fair Use: {r.fair_use_score:.0f}/100 ({r.risk_level} risk) | "
+              f"Monetize: {'Yes' if r.can_monetize else 'No'}")
+        if r.error:
+            print(f"     Error: {r.error}")
+        print()
+    
+    return 0
+
+
 def cmd_trends(args):
-    """Fetch and display trending audio."""
+    """Fetch trending audio."""
     config = load_config(args.config)
     setup_logging(args.verbose)
     
@@ -77,105 +243,23 @@ def cmd_trends(args):
     trends = manager.fetch_all_trends(force=args.force)
     
     if not trends:
-        print("  No trends found. Try again later.")
+        print("  No trends found.")
         return 1
     
-    print(f"\n  Found {len(trends)} trending audio tracks:\n")
-    for i, trend in enumerate(trends[:20], 1):
-        print(f"  {i:2d}. [{trend.source}] {trend.name}")
-        print(f"      Score: {trend.trend_score}/100  Tags: {', '.join(trend.tags) if trend.tags else 'none'}")
-        if trend.uses_count:
-            print(f"      Uses: {trend.uses_count:,}")
-        print()
-    
-    return 0
-
-
-def cmd_clips(args):
-    """Manage clip database."""
-    config = load_config(args.config)
-    setup_logging(args.verbose)
-    
-    from clips.manager import ClipManager
-    manager = ClipManager(config)
-    
-    clip_action = args.clip_action or "list"
-    
-    if clip_action == "index":
-        print(f"\n🎬 Indexing clips in {args.clip_dir or config.get('clips', {}).get('source_dir', './clips')}...")
-        clips = manager.index_directory(args.clip_dir)
-        print(f"  Indexed {len(clips)} clips")
-        for clip in clips[:10]:
-            print(f"  - {clip.filename} ({clip.duration:.1f}s, {clip.width}x{clip.height}, {', '.join(clip.mood)})")
-        if len(clips) > 10:
-            print(f"  ... and {len(clips) - 10} more")
-    
-    elif clip_action == "list":
-        clips = manager.list_clips()
-        if not clips:
-            print("  No clips indexed. Run 'clips index' first.")
-            return 1
-        print(f"\n  {len(clips)} clips in database:\n")
-        for i, clip in enumerate(clips, 1):
-            print(f"  {i}. {clip.filename}")
-            print(f"     {clip.width}x{clip.height}, {clip.duration:.1f}s")
-            print(f"     Mood: {', '.join(clip.mood)}  Genre: {', '.join(clip.genre)}")
-            print()
-    
-    elif clip_action == "search":
-        if not args.query:
-            print("  Usage: clips search --query 'action funny'")
-            return 1
-        results = manager.search(args.query)
-        print(f"\n  Found {len(results)} clips matching '{args.query}':\n")
-        for clip in results:
-            print(f"  - {clip.filename} ({clip.duration:.1f}s)")
-    
-    elif clip_action == "stats":
-        stats = manager.get_stats()
-        print("\n  📊 Clip Database Stats:")
-        print(f"     Total clips:    {stats['total_clips']}")
-        print(f"     Total duration: {stats['total_duration']:.0f}s ({stats['total_duration']/60:.1f}min)")
-        print(f"     Vertical:       {stats['vertical_clips']}")
-        print(f"     Horizontal:     {stats['horizontal_clips']}")
-        print(f"     Avg duration:   {stats['avg_duration']:.1f}s")
-        print(f"     Genres:         {', '.join(stats['genres'])}")
-        print(f"     Moods:          {', '.join(stats['moods'])}")
-    
-    return 0
-
-
-def cmd_subtitles(args):
-    """Generate subtitles for clips."""
-    config = load_config(args.config)
-    setup_logging(args.verbose)
-    
-    if not args.files:
-        print("  Usage: subtitles <video_file1> [video_file2] ...")
-        return 1
-    
-    from subtitles.generator import SubtitleGenerator
-    gen = SubtitleGenerator(config)
-    
-    output_dir = args.output or config.get("batch", {}).get("output_dir", "./output")
-    
-    for filepath in args.files:
-        print(f"\n📝 Generating subtitles for {filepath}...")
-        result = gen.generate_from_file(filepath, str(Path(output_dir) / "subtitles"))
-        print(f"  Segments: {result['segments']}")
-        for fmt, path in result.get('files', {}).items():
-            print(f"  {fmt}: {path}")
+    print(f"\n  {len(trends)} trending audio tracks:\n")
+    for i, t in enumerate(trends[:20], 1):
+        print(f"  {i:2d}. [{t.source}] {t.name} (Score: {t.trend_score})")
     
     return 0
 
 
 def cmd_generate(args):
-    """Generate a single short video."""
+    """Generate a single short manually."""
     config = load_config(args.config)
     setup_logging(args.verbose)
     
     if not args.input:
-        print("  Usage: generate --input <video_file> [--audio <trending_audio>]")
+        print("  Usage: generate --input <video_file>")
         return 1
     
     from assembly.engine import QuickAssembler
@@ -183,7 +267,6 @@ def cmd_generate(args):
     
     output_dir = args.output or config.get("batch", {}).get("output_dir", "./output")
     
-    print(f"\n🎥 Generating short from {args.input}...")
     try:
         output = assembler.make_short(
             clip_path=args.input,
@@ -192,96 +275,84 @@ def cmd_generate(args):
             hook_text=args.hook,
             watermark=args.watermark,
             subtitle_path=args.subtitle,
-            trim_start=args.trim_start or 0,
-            trim_end=args.trim_end,
         )
-        print(f"  ✅ Created: {output}")
+        print(f"\n  ✅ Created: {output}")
         return 0
     except Exception as e:
-        print(f"  ❌ Failed: {e}")
+        print(f"\n  ❌ Failed: {e}")
         return 1
 
 
-def cmd_batch(args):
-    """Run full batch pipeline."""
+def cmd_subtitles(args):
+    """Generate subtitles."""
     config = load_config(args.config)
     setup_logging(args.verbose)
     
-    from orchestrator import Orchestrator
-    orch = Orchestrator(config)
+    if not args.files:
+        print("  Usage: subtitles <file1> [file2] ...")
+        return 1
     
-    print("\n🚀 Running ShortFactory batch pipeline...")
-    print("=" * 50)
+    from subtitles.generator import SubtitleGenerator
+    gen = SubtitleGenerator(config)
+    output_dir = args.output or "./output/subtitles"
     
-    results = orch.run_full_pipeline(
-        clip_dir=args.clip_dir,
-        max_shorts=args.max or 10,
-        fetch_trends=not args.no_trends,
-        generate_subtitles=not args.no_subs,
-        hook_text_template=args.hook,
-        watermark=args.watermark,
-    )
-    
-    orch.save_results(results)
-    
-    print("\n📋 Results:")
-    for r in results:
-        status = "✅" if r.success else "❌"
-        print(f"  {status} {Path(r.clip_path).name} + {r.trend_name}")
-        if r.output_path:
-            print(f"     → {r.output_path}")
-        if r.error:
-            print(f"     Error: {r.error}")
+    for f in args.files:
+        result = gen.generate_from_file(f, output_dir)
+        print(f"  {f}: {result['segments']} segments")
     
     return 0
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="ShortFactory — Automated short-form video generator",
+        description="ShortFactory V2 — Autonomous Short-Form Video Engine",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=__doc__
     )
     
     parser.add_argument("--config", default=None, help="Config file path")
-    parser.add_argument("--clip-dir", default=None, help="Clip source directory")
+    parser.add_argument("--clip-dir", default=None, help="Clip directory")
     parser.add_argument("--output", default=None, help="Output directory")
-    parser.add_argument("--max", type=int, default=10, help="Max shorts to generate")
-    parser.add_argument("--hook", default=None, help="Hook text overlay")
-    parser.add_argument("--watermark", default=None, help="Watermark text")
     parser.add_argument("--verbose", action="store_true", help="Verbose logging")
     
-    subparsers = parser.add_subparsers(dest="command", help="Command to run")
+    subparsers = parser.add_subparsers(dest="command")
     
     # status
     subparsers.add_parser("status", help="Show system status")
     
+    # niche
+    niche_p = subparsers.add_parser("niche", help="Manage niche profiles")
+    niche_p.add_argument("niche_action", nargs="?", default="list",
+                         choices=["list", "templates", "create", "show"])
+    niche_p.add_argument("--name", help="Niche name")
+    niche_p.add_argument("--template", help="Template name")
+    
+    # hunt
+    hunt_p = subparsers.add_parser("hunt", help="Search and download clips")
+    hunt_p.add_argument("--query", "-q", required=True, help="Search query")
+    hunt_p.add_argument("--source", "-s", default="clipcafe", help="Clip source")
+    hunt_p.add_argument("--limit", type=int, default=10, help="Max results")
+    hunt_p.add_argument("--download", "-d", type=int, default=0, help="Download N clips")
+    
+    # run
+    run_p = subparsers.add_parser("run", help="Run autonomous pipeline")
+    run_p.add_argument("--niche", "-n", required=True, help="Niche name")
+    run_p.add_argument("--count", "-c", type=int, default=5, help="Number of shorts")
+    
     # trends
     trends_p = subparsers.add_parser("trends", help="Fetch trending audio")
-    trends_p.add_argument("--force", action="store_true", help="Force refresh")
-    
-    # clips
-    clips_p = subparsers.add_parser("clips", help="Manage clips")
-    clips_p.add_argument("clip_action", nargs="?", default="list", 
-                         choices=["index", "list", "search", "stats"])
-    clips_p.add_argument("--query", default=None, help="Search query")
-    
-    # subtitles
-    subs_p = subparsers.add_parser("subtitles", help="Generate subtitles")
-    subs_p.add_argument("files", nargs="*", help="Video files to transcribe")
+    trends_p.add_argument("--force", action="store_true")
     
     # generate
     gen_p = subparsers.add_parser("generate", help="Generate a single short")
-    gen_p.add_argument("--input", "-i", help="Input video file")
-    gen_p.add_argument("--audio", "-a", help="Trending audio file")
-    gen_p.add_argument("--subtitle", "-s", help="Subtitle file (ASS/SRT)")
-    gen_p.add_argument("--trim-start", type=float, help="Trim start (seconds)")
-    gen_p.add_argument("--trim-end", type=float, help="Trim end (seconds)")
+    gen_p.add_argument("--input", "-i", help="Input video")
+    gen_p.add_argument("--audio", "-a", help="Audio file")
+    gen_p.add_argument("--subtitle", "-s", help="Subtitle file")
+    gen_p.add_argument("--hook", help="Hook text")
+    gen_p.add_argument("--watermark", help="Watermark text")
     
-    # batch
-    batch_p = subparsers.add_parser("batch", help="Run full batch pipeline")
-    batch_p.add_argument("--no-trends", action="store_true", help="Skip trend fetching")
-    batch_p.add_argument("--no-subs", action="store_true", help="Skip subtitle generation")
+    # subtitles
+    subs_p = subparsers.add_parser("subtitles", help="Generate subtitles")
+    subs_p.add_argument("files", nargs="*")
     
     args = parser.parse_args()
     
@@ -291,19 +362,15 @@ def main():
     
     commands = {
         "status": cmd_status,
+        "niche": cmd_niche,
+        "hunt": cmd_hunt,
+        "run": cmd_run,
         "trends": cmd_trends,
-        "clips": cmd_clips,
-        "subtitles": cmd_subtitles,
         "generate": cmd_generate,
-        "batch": cmd_batch,
+        "subtitles": cmd_subtitles,
     }
     
-    handler = commands.get(args.command)
-    if handler:
-        return handler(args)
-    else:
-        parser.print_help()
-        return 1
+    return commands.get(args.command, lambda a: 1)(args)
 
 
 if __name__ == "__main__":

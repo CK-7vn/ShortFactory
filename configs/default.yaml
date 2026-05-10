@@ -1,49 +1,73 @@
-# ShortFactory Default Configuration
-# ================================
+# ShortFactory V2 Configuration
+# =============================
+
+# Clip sources
+sources:
+  # clip.cafe — movie/TV clips database ($5/mo PRO required for API)
+  clipcafe_api_key: ""       # Get from https://clip.cafe/pro
+  
+  # Pexels — free stock video (CC0)
+  pexels_api_key: ""         # Get from https://www.pexels.com/api/
+  
+  # Medal.tv — gameplay clips (free, no key needed)
+  # No API key required
+
+# Download directory for fetched clips
+download_dir: ./downloads
+
+# Default platform for copyright analysis
+platform: tiktok  # tiktok | youtube_shorts | instagram_reels
+
+# Copyright safety settings
+copyright:
+  strict_mode: true
+  target_fair_use_score: 60  # Minimum score before generating (0-100)
+  always_apply_transforms: true
+  # Required transforms for copyrighted content
+  require_subtitles: true
+  require_hook_text: true
+  max_copyrighted_duration: 15  # seconds
 
 # Video output settings
 video:
   width: 1080
-  height: 1920          # 9:16 vertical (TikTok/Reels/Shorts)
+  height: 1920
   fps: 30
   codec: libx264
-  crf: 23               # Quality (lower = better, 18-28 range)
-  preset: medium         # ultrafast/fast/medium/slow
+  crf: 23
+  preset: medium
   format: mp4
-  max_duration: 60       # Max seconds per short
-  min_duration: 10       # Min seconds per short
+  max_duration: 60
+  min_duration: 8
 
 # Subtitle settings
 subtitles:
   enabled: true
-  style: word_by_word    # word_by_word, karaoke, classic, bold_highlight
+  style: word_by_word
   font: Montserrat-Bold
   font_size: 52
-  primary_color: "&H00FFFFFF"    # White
-  outline_color: "&H00000000"    # Black
+  primary_color: "&H00FFFFFF"
+  outline_color: "&H00000000"
   shadow_color: "&H80000000"
   outline_width: 3
   shadow_offset: 2
-  position: bottom       # top, center, bottom
+  position: bottom
   margin_v: 80
-  animation: pop          # pop, fade, slide_up, bounce
-  highlight_color: "&H00FFFF00"  # Yellow highlight for current word
+  highlight_color: "&H00FFFF00"
   background_enabled: true
   background_color: "&H60000000"
   background_padding: 8
 
-# Overlay settings  
+# Overlay settings
 overlays:
   enabled: true
   types:
     - progress_bar
     - hook_text
-    - watermark
   progress_bar:
     position: top
     height: 4
     color: "#FF0050"
-    animated: true
   hook_text:
     enabled: true
     font_size: 36
@@ -51,65 +75,46 @@ overlays:
     stroke_color: "#000000"
     stroke_width: 2
     position: top_third
-    duration: 5           # Show for first N seconds
-  watermark:
-    enabled: false
-    text: "@yourusername"
-    font_size: 24
-    color: "#FFFFFF"
-    opacity: 0.5
-    position: bottom_right
-  emoji_reactions:
-    enabled: false
-    emoji: ["🔥", "😱", "💀", "😂", "❤️"]
-    size: 80
-    position: random
+    duration: 4
 
-# Trend detection settings
+# Trend detection
 trends:
   sources:
     - tiktok
     - youtube_shorts
     - instagram_reels
-  cache_hours: 6         # Re-fetch trends every N hours
-  min_trend_score: 50    # Only use trends above this score
-  max_audio_duration: 60
+  cache_hours: 6
+  min_trend_score: 50
   download_audio: true
   audio_dir: ./trending_audio
 
-# Clip database settings
+# Clip database (for local clips)
 clips:
   database: ./clip_database.json
   source_dir: ./clips
   supported_formats: [".mp4", ".mkv", ".avi", ".mov", ".webm"]
   auto_tag: true
-  thumbnail_size: [320, 180]
-  scene_detect_threshold: 0.3
-  
+
 # Audio processing
 audio:
   normalize: true
-  target_loudness: -14   # LUFS (broadcast standard)
+  target_loudness: -14
   fade_in: 0.5
   fade_out: 1.0
-  mix_original: false    # Keep original movie audio under trending audio
-  original_volume: 0.15  # Volume of original audio when mixed
+  mix_original: false
+  original_volume: 0.1    # Very low for copyrighted clips
 
-# Crop settings (for converting 16:9 → 9:16)
+# Crop settings
 crop:
-  mode: smart            # smart, center, face_detect, manual
-  smart_padding: 0.1     # Add padding around detected subject
+  mode: smart
+  smart_padding: 0.1
   face_detect_enabled: true
-  manual_x: null         # Override crop position
-  manual_y: null
 
 # Batch processing
 batch:
   max_concurrent: 2
   output_dir: ./output
-  naming: "{clip_name}_{trend_name}_{timestamp}"
-  generate_thumbnails: true
-  generate_captions_file: true
+  naming: "{clip_name}_{niche}_{timestamp}"
 
 # Logging
 logging:
