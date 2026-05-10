@@ -18,6 +18,19 @@ download_dir: ./downloads
 # Default platform for copyright analysis
 platform: tiktok  # tiktok | youtube_shorts | instagram_reels
 
+# Audio sources
+audio_sources:
+  # Suno AI — generate original music ($10/mo Pro, commercial rights)
+  # ⚠️ Original compositions = safe. Remixing specific songs = copyright risk.
+  suno_api_key: ""            # https://suno.com
+  suno_session_token: ""     # Alternative: browser session token  
+  
+  # Loudly — 100% copyright-safe AI music (free tier available)
+  loudly_api_key: ""         # https://loudly.com/music-api
+  
+  # Mubert — royalty-free AI music (25 free tracks/mo)
+  mubert_api_key: ""         # https://mubert.com/api
+
 # Copyright safety settings
 copyright:
   strict_mode: true

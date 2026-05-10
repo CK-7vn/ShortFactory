@@ -9,6 +9,7 @@ Commands:
     hunt            Search and download clips
     run             Run autonomous pipeline for a niche
     niche           Manage niche profiles (create, list, templates)
+    audio           Manage audio sources and generate music
     trends          Fetch trending audio
     clips           Manage clip database
     subtitles       Generate subtitles for clips
@@ -303,6 +304,69 @@ def cmd_subtitles(args):
     return 0
 
 
+def cmd_audio(args):
+    """Manage audio sources."""
+    config = load_config(args.config)
+    setup_logging(args.verbose)
+    
+    from sources.audio import AudioSourceManager
+    audio_mgr = AudioSourceManager(config)
+    
+    action = args.audio_action or "list"
+    
+    if action == "list":
+        sources = audio_mgr.list_sources()
+        print("\n🎵 Audio Sources:\n")
+        for s in sources:
+            icon = "✅" if s["configured"] else "⚪"
+            print(f"  {icon} {s['name']} — {s['description']}")
+            print(f"     Cost: {s['cost']}")
+            print(f"     License: {s['license']}")
+            print(f"     Copyright safe: {'Yes' if s['copyright_safe'] else '⚠️ See notes'}")
+            if s['notes']:
+                print(f"     Notes: {s['notes']}")
+            print()
+    
+    elif action == "generate":
+        if not args.prompt:
+            print("  Usage: audio generate --prompt 'epic cinematic tension' [--source suno]")
+            return 1
+        
+        source = args.source or "suno"
+        duration = args.duration or 30
+        
+        print(f"\n🎵 Generating {duration}s track via {source}...")
+        print(f"   Prompt: {args.prompt}")
+        
+        tracks = audio_mgr.generate_track(args.prompt, duration, source)
+        
+        if tracks:
+            for t in tracks:
+                print(f"\n  ✅ {t.title}")
+                if t.download_url:
+                    print(f"     Download URL: {t.download_url}")
+                if t.prompt_used:
+                    print(f"     Prompt: {t.prompt_used}")
+        else:
+            print("  No tracks generated. Check API configuration.")
+    
+    elif action == "workflow":
+        mood = args.prompt or "epic"
+        workflows = audio_mgr.get_recommended_workflow(mood)
+        print(f"\n🎵 Audio Workflows for '{mood}' vibe:\n")
+        for name, wf in workflows.items():
+            icon = "✅" if "RECOMMENDED" in str(wf.get('steps', '')) else ("⚠️" if "risky" in name else "💡")
+            print(f"  {icon} {name.upper().replace('_', ' ')}")
+            print(f"     Method: {wf['method']}")
+            print(f"     Copyright risk: {wf['copyright_risk']}")
+            print(f"     Monetizable: {'Yes' if wf['monetizable'] else 'No'}")
+            for step in wf['steps']:
+                print(f"     {step}")
+            print()
+    
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="ShortFactory V2 — Autonomous Short-Form Video Engine",
@@ -354,6 +418,14 @@ def main():
     subs_p = subparsers.add_parser("subtitles", help="Generate subtitles")
     subs_p.add_argument("files", nargs="*")
     
+    # audio
+    audio_p = subparsers.add_parser("audio", help="Manage audio sources")
+    audio_p.add_argument("audio_action", nargs="?", default="list",
+                         choices=["list", "generate", "workflow"])
+    audio_p.add_argument("--prompt", "-p", help="Music generation prompt or vibe")
+    audio_p.add_argument("--source", "-s", default="suno", help="Audio source")
+    audio_p.add_argument("--duration", "-d", type=float, default=30, help="Duration")
+    
     args = parser.parse_args()
     
     if not args.command:
@@ -368,6 +440,7 @@ def main():
         "trends": cmd_trends,
         "generate": cmd_generate,
         "subtitles": cmd_subtitles,
+        "audio": cmd_audio,
     }
     
     return commands.get(args.command, lambda a: 1)(args)
