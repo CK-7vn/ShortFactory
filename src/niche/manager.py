@@ -1,6 +1,7 @@
 """Niche Manager — defines content niches, styles, and posting schedules."""
 
 import json
+import yaml
 import logging
 from pathlib import Path
 from dataclasses import dataclass, field, asdict
@@ -200,14 +201,17 @@ NICHE_TEMPLATES = {
 class NicheManager:
     """Manages niche profiles and content calendars."""
     
-    def __init__(self, niches_dir: str = "./niches"):
+    def __init__(self, niches_dir: str = "./niches", configs_dir: str = "./configs"):
         self.niches_dir = Path(niches_dir)
         self.niches_dir.mkdir(parents=True, exist_ok=True)
+        self.configs_dir = Path(configs_dir)
+        self.configs_dir.mkdir(parents=True, exist_ok=True)
         self.profiles: dict[str, NicheProfile] = {}
         self._load_profiles()
     
     def _load_profiles(self):
-        """Load saved niche profiles."""
+        """Load saved niche profiles from both JSON and YAML files."""
+        # Load from JSON files in niches/
         for path in self.niches_dir.glob("*.json"):
             try:
                 with open(path) as f:
@@ -216,6 +220,17 @@ class NicheManager:
                 self.profiles[name] = NicheProfile(**data)
             except Exception as e:
                 logger.warning(f"Failed to load niche {path}: {e}")
+        
+        # Load from YAML files in configs/
+        for path in self.configs_dir.glob("*.yaml"):
+            try:
+                with open(path) as f:
+                    data = yaml.safe_load(f)
+                niche_data = data.get("niche", {})
+                name = niche_data.get("name", path.stem)
+                self.profiles[name] = NicheProfile(**niche_data)
+            except Exception as e:
+                logger.warning(f"Failed to load niche config {path}: {e}")
     
     def _save_profile(self, profile: NicheProfile):
         """Save a niche profile."""

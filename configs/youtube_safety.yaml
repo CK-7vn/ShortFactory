@@ -1,0 +1,60 @@
+# YouTube AI Content Safety Guidelines
+# Enforced by ShortFactory to keep channels safe from demonetization
+
+youtube_safety:
+  # Posting limits — prevents "mass-produced" detection
+  max_posts_per_day: 3
+  min_gap_between_posts_minutes: 120  # 2 hours between posts
+  
+  # Content variety rules
+  max_similar_topics_per_week: 2      # Don't repeat the same topic
+  require_unique_script: true          # Every video must have a unique script
+  require_unique_visuals: true         # Every video must have unique sketches/scenes
+  
+  # Human oversight (the human-in-the-loop rule)
+  require_human_review: true           # Flag videos for human approval before posting
+  auto_post: false                     # Never auto-post without review
+  
+  # Disclosure
+  disclose_ai_assisted: true           # Add "AI-assisted production" to descriptions
+  disclosure_text: "Made with AI-assisted tools. Topics and scripts reviewed by a human creator."
+  
+  # Content quality signals
+  min_video_duration: 30               # seconds — no short junk
+  max_video_duration: 90               # seconds — keep it tight
+  require_hook: true                   # Every video needs a unique hook
+  require_hashtags: true               # Minimum hashtag set
+  min_hashtags: 3
+  max_hashtags: 10
+  
+  # Channel health
+  max_channels_per_niche: 1            # Don't run multiple identical channels
+  vary_posting_times: true             # Don't post at exact same times daily
+  
+  # Risk levels by niche template
+  niche_risk:
+    educational_sketch: low             # Original content, high value
+    movie_clips: high                   # Copyrighted material, YouTube Content ID
+    movie_reactions: high               # Copyrighted + needs commentary
+    gameplay_funny: medium              # Game publisher rights murky
+    motivational: low                   # Usually original scripts
+    horror: medium                      # Depends on clip sources
+  
+  # Red lines — NEVER do these
+  prohibited:
+    - clone_celebrity_voice            # Deepfake voices
+    - fake_news_or_events              # Fabricated stories
+    - mass_reupload_variants           # Same video with minor changes
+    - auto_publish_without_review      # No human in the loop
+    - more_than_5_posts_per_day        # Bot territory
+    - identical_templates_in_row       # No back-to-back same format
+
+  # Safe practices checklist (logged per video)
+  safety_checklist:
+    - "Unique topic selected"
+    - "Original script generated (not copied)"
+    - "Unique visual content (sketches/clips)"
+    - "Human editorial review completed"
+    - "AI disclosure added to description"
+    - "Posting schedule respects daily limits"
+    - "Content is genuinely educational/entertaining"

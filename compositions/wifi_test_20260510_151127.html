@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1080, height=1920">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      width: 1080px;
+      height: 1920px;
+      overflow: hidden;
+      background: #FEFCF3;
+      font-family: 'Caveat', cursive;
+    }
+
+    #root {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: #FEFCF3;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 0, 0, 0.015) 2px,
+          rgba(0, 0, 0, 0.015) 4px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 0, 0, 0.015) 2px,
+          rgba(0, 0, 0, 0.015) 4px
+        );
+    }
+
+    /* Hook overlay at top */
+    .hook-container {
+      position: absolute;
+      top: 80px;
+      left: 60px;
+      right: 60px;
+      text-align: center;
+      z-index: 100;
+    }
+
+    .hook-text {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 56px;
+      color: #1a1a1a;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+      line-height: 1.2;
+      opacity: 0;
+    }
+
+    /* Scene container */
+    .scene {
+      position: absolute;
+      top: 280px;
+      left: 60px;
+      right: 60px;
+      bottom: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+    }
+
+    /* SVG illustration container */
+    .sketch-container {
+      width: 100%;
+      height: 60%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .sketch-svg {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .sketch-path {
+      fill: none;
+      stroke: #2c2c2c;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+    }
+
+    .sketch-fill {
+      fill: #fffbeb;
+      stroke: #2c2c2c;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+    }
+
+    /* Text content */
+    .scene-text {
+      width: 100%;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .scene-heading {
+      font-family: 'Permanent Marker', cursive;
+      font-size: 48px;
+      color: #1a1a1a;
+      margin-bottom: 30px;
+      opacity: 0;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.08);
+    }
+
+    .scene-body {
+      font-size: 42px;
+      color: #333;
+      line-height: 1.4;
+      opacity: 0;
+    }
+
+    /* Subtitle styling - word by word */
+    .subtitle-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(10px);
+      margin: 0 4px;
+    }
+
+    .subtitle-word.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Progress bar */
+    .progress-bar-container {
+      position: absolute;
+      bottom: 120px;
+      left: 60px;
+      right: 60px;
+      height: 12px;
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #f59e0b;
+      border-radius: 6px;
+      width: 0%;
+    }
+
+    /* Hand-drawn border effect */
+    .hand-drawn-border {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      right: 20px;
+      bottom: 20px;
+      border: 6px solid #2c2c2c;
+      border-radius: 20px;
+      opacity: 0.8;
+    }
+
+    /* Wobbly animation */
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-0.5deg); }
+      50% { transform: rotate(0.5deg); }
+    }
+
+    .wobble {
+      animation: wobble 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="educational_sketch" data-start="0" data-duration="60" data-width="1080" data-height="1920" data-scenes='[{"hook": "WiFi is basically invisible magic... right?", "heading": "How WiFi Works", "body": "Let me show you the invisible waves connecting everything.", "svg": "
+<svg viewBox=\"0 0 400 300\" class=\"sketch-svg\">
+  <path class=\"sketch-path\" d=\"M200,50 L200,100\" />
+  <rect class=\"sketch-fill\" x=\"180\" y=\"100\" width=\"40\" height=\"60\" rx=\"5\" />
+  <circle class=\"sketch-fill\" cx=\"200\" cy=\"130\" r=\"8\" />
+  <path class=\"sketch-path\" d=\"M200,160 Q150,200 100,180\" />
+  <path class=\"sketch-path\" d=\"M200,160 Q250,200 300,180\" />
+  <path class=\"sketch-path\" d=\"M200,160 Q200,220 200,250\" />
+</svg>
+", "start_time": 0.0, "duration": 7.0}, {"hook": "", "heading": "Radio Waves", "body": "Your router sends invisible radio waves in all directions.", "svg": "
+<svg viewBox=\"0 0 400 300\" class=\"sketch-svg\">
+  <path class=\"sketch-path\" d=\"M200,50 L200,100\" />
+  <rect class=\"sketch-fill\" x=\"180\" y=\"100\" width=\"40\" height=\"60\" rx=\"5\" />
+  <circle class=\"sketch-fill\" cx=\"200\" cy=\"130\" r=\"8\" />
+  <path class=\"sketch-path\" d=\"M200,160 Q150,200 100,180\" />
+  <path class=\"sketch-path\" d=\"M200,160 Q250,200 300,180\" />
+  <path class=\"sketch-path\" d=\"M200,160 Q200,220 200,250\" />
+</svg>
+", "start_time": 7.0, "duration": 10.0}, {"hook": "", "heading": "Through Walls", "body": "These waves pass through walls and furniture like light through glass.", "svg": "
+<svg viewBox=\"0 0 400 300\" class=\"sketch-svg\">
+  <path class=\"sketch-path\" d=\"M200,50 L200,100\" />
+  <rect class=\"sketch-fill\" x=\"180\" y=\"100\" width=\"40\" height=\"60\" rx=\"5\" />
+  <circle class=\"sketch-fill\" cx=\"200\" cy=\"130\" r=\"8\" />
+  <path class=\"sketch-path\" d=\"M200,160 Q150,200 100,180\" />
+  <path class=\"sketch-path\" d=\"M200,160 Q250,200 300,180\" />
+  <path class=\"sketch-path\" d=\"M200,160 Q200,220 200,250\" />
+</svg>
+", "start_time": 17.0, "duration": 10.0}, {"hook": "", "heading": "Caught!", "body": "Your phone antenna catches these waves and converts them to data.", "svg": "
+<svg viewBox=\"0 0 400 300\" class=\"sketch-svg\">
+  <rect class=\"sketch-fill\" x=\"150\" y=\"50\" width=\"100\" height=\"200\" rx=\"15\" fill=\"#e0f2fe\" />
+  <rect class=\"sketch-fill\" x=\"160\" y=\"70\" width=\"80\" height=\"140\" fill=\"#fff\" />
+  <circle class=\"sketch-fill\" cx=\"200\" cy=\"235\" r=\"8\" />
+  <path class=\"sketch-path\" d=\"M185,55 L215,55\" />
+  <rect class=\"sketch-fill\" x=\"180\" y=\"100\" width=\"40\" height=\"60\" rx=\"5\" fill=\"#f0f9ff\" />
+</svg>
+", "start_time": 27.0, "duration": 12.0}, {"hook": "", "heading": "Back & Forth", "body": "Data zips back and forth at the speed of light. Magic, right?", "svg": "
+<svg viewBox=\"0 0 400 300\" class=\"sketch-svg\">
+  <circle class=\"sketch-fill\" cx=\"60\" cy=\"150\" r=\"30\" />
+  <path class=\"sketch-path\" d=\"M90,150 L160,150 L150,140\" />
+  <path class=\"sketch-path\" d=\"M160,150 L150,160\" />
+  <circle class=\"sketch-fill\" cx=\"200\" cy=\"150\" r=\"30\" />
+  <path class=\"sketch-path\" d=\"M230,150 L300,150 L290,140\" />
+  <path class=\"sketch-path\" d=\"M300,150 L290,160\" />
+  <circle class=\"sketch-fill\" cx=\"340\" cy=\"150\" r=\"30\" />
+</svg>
+", "start_time": 39.0, "duration": 12.0}, {"hook": "", "heading": "Want More?", "body": "Follow for more tech explained in 60 seconds!", "svg": "
+<svg viewBox=\"0 0 400 300\" class=\"sketch-svg\">
+  <circle class=\"sketch-fill\" cx=\"200\" cy=\"150\" r=\"80\" fill=\"#d1fae5\" />
+  <path class=\"sketch-path\" d=\"M150,150 L180,180 L260,100\" stroke=\"#059669\" stroke-width=\"12\" />
+</svg>
+", "start_time": 51.0, "duration": 9.0}]'>
+    
+    <div class="hand-drawn-border"></div>
+
+    <!-- Hook overlay -->
+    <div class="hook-container">
+      <div class="hook-text" id="hook"></div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progress"></div>
+    </div>
+
+    <!-- Scenes will be dynamically injected here -->
+    <div id="scenes-container"></div>
+
+  </div>
+
+  <script>
+    // Scene data - this will be populated by Python bridge
+    const sceneData = [];
+
+    // Main timeline
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines = window.__timelines || {};
+    window.__timelines["educational_sketch"] = tl;
+
+    // Parse scenes from data attribute
+    function parseScenes() {
+      const root = document.getElementById('root');
+      const scenesAttr = root.getAttribute('data-scenes');
+      if (scenesAttr) {
+        try {
+          const data = JSON.parse(scenesAttr);
+          return data.scenes || [];
+        } catch (e) {
+          console.error('Failed to parse scenes:', e);
+        }
+      }
+      return [];
+    }
+
+    // Create scene DOM elements
+    function createScenes(scenes) {
+      const container = document.getElementById('scenes-container');
+      container.innerHTML = '';
+
+      scenes.forEach((scene, index) => {
+        const sceneEl = document.createElement('div');
+        sceneEl.className = 'scene';
+        sceneEl.id = `scene-${index}`;
+
+        // SVG sketch
+        const sketchContainer = document.createElement('div');
+        sketchContainer.className = 'sketch-container';
+        sketchContainer.innerHTML = scene.svg || '';
+        sceneEl.appendChild(sketchContainer);
+
+        // Text content
+        const textContainer = document.createElement('div');
+        textContainer.className = 'scene-text';
+
+        if (scene.heading) {
+          const heading = document.createElement('h2');
+          heading.className = 'scene-heading';
+          heading.id = `heading-${index}`;
+          heading.textContent = scene.heading;
+          textContainer.appendChild(heading);
+        }
+
+        if (scene.body) {
+          const body = document.createElement('p');
+          body.className = 'scene-body';
+          body.id = `body-${index}`;
+          
+          // Split body into words for word-by-word animation
+          const words = scene.body.split(' ');
+          words.forEach((word, wordIndex) => {
+            const wordSpan = document.createElement('span');
+            wordSpan.className = 'subtitle-word';
+            wordSpan.id = `word-${index}-${wordIndex}`;
+            wordSpan.textContent = word + ' ';
+            body.appendChild(wordSpan);
+          });
+          
+          textContainer.appendChild(body);
+        }
+
+        sceneEl.appendChild(textContainer);
+        container.appendChild(sceneEl);
+      });
+    }
+
+    // Animate sketch drawing
+    function animateSketch(svgContainer, startTime, duration) {
+      const paths = svgContainer.querySelectorAll('.sketch-path');
+      const fills = svgContainer.querySelectorAll('.sketch-fill');
+
+      paths.forEach((path, i) => {
+        const delay = (duration / paths.length) * i * 0.5;
+        tl.to(path, {
+          strokeDashoffset: 0,
+          duration: duration * 0.7,
+          ease: "power1.out"
+        }, startTime + delay);
+      });
+
+      // Fade in fills after strokes
+      fills.forEach((fill, i) => {
+        tl.to(fill, {
+          opacity: 0.6,
+          duration: 0.5,
+          ease: "power1.out"
+        }, startTime + duration * 0.7);
+      });
+    }
+
+    // Animate text word by word
+    function animateText(sceneIndex, bodyText, startTime, duration) {
+      const words = bodyText.split(' ');
+      const wordDuration = (duration * 0.5) / words.length;
+
+      words.forEach((word, i) => {
+        tl.to(`#word-${sceneIndex}-${i}`, {
+          opacity: 1,
+          y: 0,
+          duration: 0.3,
+          ease: "back.out(1.7)"
+        }, startTime + i * wordDuration);
+      });
+    }
+
+    // Build the animation timeline
+    function buildTimeline(scenes) {
+      let currentTime = 0;
+      const sceneDuration = 10; // seconds per scene
+
+      // Animate hook
+      const hook = document.getElementById('hook');
+      if (hook && scenes[0]?.hook) {
+        hook.textContent = scenes[0].hook;
+        tl.to(hook, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0);
+        tl.to(hook, { opacity: 0, duration: 0.5 }, 5);
+      }
+
+      // Animate each scene
+      scenes.forEach((scene, index) => {
+        const sceneStart = currentTime + (index * sceneDuration);
+        const sceneEl = document.getElementById(`scene-${index}`);
+
+        // Fade in scene
+        tl.to(sceneEl, { opacity: 1, duration: 0.5 }, sceneStart);
+
+        // Animate sketch
+        const sketchContainer = sceneEl.querySelector('.sketch-container');
+        if (sketchContainer) {
+          animateSketch(sketchContainer, sceneStart + 0.5, 3);
+        }
+
+        // Animate heading
+        if (scene.heading) {
+          tl.to(`#heading-${index}`, { opacity: 1, duration: 0.5 }, sceneStart + 2);
+        }
+
+        // Animate body text word by word
+        if (scene.body) {
+          animateText(index, scene.body, sceneStart + 3, sceneDuration - 5);
+        }
+
+        // Fade out scene
+        tl.to(sceneEl, { opacity: 0, duration: 0.5 }, sceneStart + sceneDuration - 0.5);
+      });
+
+      // Animate progress bar
+      tl.to('#progress', { width: '100%', duration: scenes.length * sceneDuration, ease: "none" }, 0);
+    }
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      const scenes = parseScenes();
+      if (scenes.length > 0) {
+        createScenes(scenes);
+        buildTimeline(scenes);
+      } else {
+        // Use default WiFi demo if no scenes provided
+        const defaultScenes = [
+          {
+            hook: "WiFi is basically invisible magic... right?",
+            heading: "How WiFi Works",
+            body: "Let me show you the invisible waves connecting everything around you.",
+            svg: `<svg viewBox="0 0 400 300" class="sketch-svg">
+              <path class="sketch-path" d="M200,50 L200,100" />
+              <rect class="sketch-fill" x="180" y="100" width="40" height="60" rx="5" />
+              <circle class="sketch-fill" cx="200" cy="130" r="8" />
+              <path class="sketch-path" d="M200,160 Q150,200 100,180" />
+              <path class="sketch-path" d="M200,160 Q250,200 300,180" />
+              <path class="sketch-path" d="M200,160 Q200,220 200,250" />
+            </svg>`
+          },
+          {
+            heading: "Radio Waves",
+            body: "Your router sends invisible radio waves in all directions.",
+            svg: `<svg viewBox="0 0 400 300" class="sketch-svg">
+              <rect class="sketch-fill" x="170" y="200" width="60" height="50" rx="5" />
+              <circle class="sketch-fill" cx="200" cy="225" r="6" />
+              <path class="sketch-path" d="M200,200 Q150,150 100,100" stroke-dasharray="8,4" />
+              <path class="sketch-path" d="M200,200 Q200,120 200,80" stroke-dasharray="8,4" />
+              <path class="sketch-path" d="M200,200 Q250,150 300,100" stroke-dasharray="8,4" />
+            </svg>`
+          },
+          {
+            heading: "Through Walls",
+            body: "These waves pass through walls and furniture like light through glass.",
+            svg: `<svg viewBox="0 0 400 300" class="sketch-svg">
+              <rect class="sketch-fill" x="50" y="50" width="300" height="200" fill="#f5f5f5" />
+              <line class="sketch-path" x1="50" y1="100" x2="350" y2="100" />
+              <line class="sketch-path" x1="50" y1="150" x2="350" y2="150" />
+              <line class="sketch-path" x1="50" y1="200" x2="350" y2="200" />
+              <path class="sketch-path" d="M150,125 L250,175" stroke="#f59e0b" />
+              <circle class="sketch-fill" cx="260" cy="180" r="15" fill="#fffbeb" />
+            </svg>`
+          },
+          {
+            heading: "Caught!",
+            body: "Your phone antenna catches these waves and converts them to data.",
+            svg: `<svg viewBox="0 0 400 300" class="sketch-svg">
+              <rect class="sketch-fill" x="150" y="100" width="100" height="180" rx="10" />
+              <rect class="sketch-fill" x="160" y="110" width="80" height="120" fill="#e0f2fe" />
+              <path class="sketch-path" d="M200,60 Q200,90 200,100" />
+              <circle class="sketch-fill" cx="200" cy="50" r="12" />
+              <path class="sketch-path" d="M220,80 L280,50" stroke-dasharray="6,4" />
+              <path class="sketch-path" d="M180,80 L120,50" stroke-dasharray="6,4" />
+            </svg>`
+          },
+          {
+            heading: "Back & Forth",
+            body: "Data zips back and forth at the speed of light. Magic, right?",
+            svg: `<svg viewBox="0 0 400 300" class="sketch-svg">
+              <rect class="sketch-fill" x="50" y="200" width="60" height="50" rx="5" />
+              <rect class="sketch-fill" x="290" y="100" width="60" height="100" rx="5" />
+              <path class="sketch-path" d="M110,225 L290,150" marker-end="url(#arrow)" />
+              <path class="sketch-path" d="M290,180 L110,235" marker-end="url(#arrow)" />
+              <text x="200" y="190" font-size="20" font-family="Caveat">⚡</text>
+            </svg>`
+          },
+          {
+            heading: "Want More?",
+            body: "Follow for more tech explained in 60 seconds!",
+            svg: `<svg viewBox="0 0 400 300" class="sketch-svg">
+              <path class="sketch-path" d="M120,150 L200,100 L280,150 L200,200 Z" fill="#fef3c7" />
+              <text x="200" y="155" text-anchor="middle" font-size="40" font-family="Permanent Marker">?</text>
+              <circle class="sketch-fill" cx="280" cy="100" r="20" />
+              <text x="280" y="108" text-anchor="maindle" font-size="24" font-family="Caveat">✓</text>
+            </svg>`
+          }
+        ];
+
+        createScenes(defaultScenes);
+        buildTimeline(defaultScenes);
+      }
+    });
+  </script>
+</body>
+</html>

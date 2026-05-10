@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+*.pyc
+output/
+downloads/
+*.mp4
+*.webm
+*.mov
+.cache/

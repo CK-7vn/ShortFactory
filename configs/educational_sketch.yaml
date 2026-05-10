@@ -1,0 +1,85 @@
+niche:
+  name: educational_sketch
+  display_name: Educational Sketch
+  description: AI-generated whiteboard-style educational shorts
+
+  # Content settings
+  content_type: educational
+  clip_sources: []  # No external clips needed — all generated via HyperFrames
+  search_queries:
+    - "how does wifi work"
+    - "why is the sky blue"
+    - "how do batteries work"
+    - "what causes gravity"
+    - "how do vaccines work"
+    - "why do we dream"
+    - "how do plants grow"
+    - "what is quantum computing"
+    - "how does the internet work"
+    - "why do cats purr"
+  
+  moods:
+    - educational
+    - informative
+    - curious
+    - engaging
+  
+  # Style settings
+  hook_style: question
+  hook_templates:
+    - "Did you know {topic}...?"
+    - "{topic} explained in 60 seconds ⏱️"
+    - "Nobody told you this about {topic}..."
+    - "The truth about {topic} 😮"
+    - "Here's what nobody explains about {topic}..."
+    - "You've been doing {topic} wrong"
+    - "The real reason {topic} happens"
+    - "This changes everything you know about {topic}"
+  
+  subtitle_style: word_by_word
+  overlay_style: sketch
+  audio_preference: tts
+  
+  # Copyright settings
+  max_clip_duration: 60  # Full video generated, no clip limits
+  require_commentary: false
+  commentary_style: ai_narration  # Will generate voiceover
+  
+  # Posting schedule
+  posts_per_day: 3
+  posting_times:
+    - "09:00"
+    - "15:00"
+    - "20:00"
+  timezone: "America/New_York"
+  
+  # Tags and metadata
+  hashtags:
+    - "#education"
+    - "#learnontiktok"
+    - "#explained"
+    - "#science"
+    - "#didyouknow"
+    - "#facts"
+    - "#mindblown"
+    - "#learning"
+    - "#curious"
+    - "#fyp"
+  
+  platform_tags:
+    tiktok:
+      - "#LearnOnTikTok"
+      - "#EduTok"
+    instagram:
+      - "#ReelsEducational"
+      - "#LearnOnReels"
+    youtube:
+      - "#ShortsEducational"
+      - "#LearnOnShorts"
+
+  # YouTube AI safety (from youtube_safety.yaml)
+  youtube_safety:
+    niche_risk: low
+    require_human_review: true
+    max_posts_per_day: 3
+    disclosure_text: "Made with AI-assisted tools. Topics and scripts reviewed by a human creator."

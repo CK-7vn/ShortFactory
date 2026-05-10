@@ -17,6 +17,14 @@ from .assembly.engine import QuickAssembler
 from .overlays.composer import OverlayComposer
 from .utils.common import load_config, setup_logging, ensure_dir, timestamp_name
 
+# Try to import HyperFrames bridge
+try:
+    from .hyperframes.bridge import HyperFramesBridge
+    HYPERFRAMES_AVAILABLE = True
+except ImportError:
+    HYPERFRAMES_AVAILABLE = False
+    logging.getLogger("shortfactory.v2").warning("HyperFrames bridge not available")
+
 logger = logging.getLogger("shortfactory.v2")
 
 
@@ -53,11 +61,24 @@ class ShortFactoryV2:
         # Initialize subsystems
         self.sources = SourceManager(config)
         self.copyright_guard = CopyrightGuard(config)
-        self.niche_manager = NicheManager()
+        self.niche_manager = NicheManager(configs_dir=config.get("configs_dir", "./configs"))
         self.clip_manager = ClipManager(config)
         self.subtitle_gen = SubtitleGenerator(config)
         self.assembler = QuickAssembler(config)
         self.brain = Brain(config, self.sources, self.copyright_guard)
+        
+        # Initialize HyperFrames bridge if available
+        self.hyperframes = None
+        if HYPERFRAMES_AVAILABLE:
+            try:
+                hf_config = {
+                    "compositions_dir": config.get("hyperframes", {}).get("compositions_dir", "./compositions"),
+                    "output_dir": str(self.output_dir),
+                }
+                self.hyperframes = HyperFramesBridge(hf_config)
+                logger.info("HyperFrames bridge initialized")
+            except Exception as e:
+                logger.warning(f"Failed to initialize HyperFrames bridge: {e}")
     
     def run(self, niche_name: str, count: int = 5) -> list[ShortResult]:
         """Run the full autonomous pipeline for a niche."""
@@ -125,6 +146,14 @@ class ShortFactoryV2:
             can_monetize=plan.copyright_analysis.can_monetize,
         )
         
+        # Check if this niche uses HyperFrames (no clip sources)
+        niche = self.niche_manager.get_niche(plan.niche_name)
+        use_hyperframes = niche and not niche.clip_sources and self.hyperframes
+        
+        if use_hyperframes:
+            return self._process_with_hyperframes(plan, result)
+        
+        # Traditional FFmpeg pipeline
         clip_path = plan.clip.local_path
         
         try:
@@ -171,6 +200,29 @@ class ShortFactoryV2:
             
         except Exception as e:
             logger.error(f"   ❌ Failed: {e}")
+            result.error = str(e)
+        
+        return result
+    
+    def _process_with_hyperframes(self, plan: ContentPlan, result: ShortResult) -> ShortResult:
+        """Process a plan using HyperFrames rendering."""
+        try:
+            logger.info(f"   🎨 Using HyperFrames rendering...")
+            
+            # Generate output filename
+            output_filename = f"{plan.niche_name}_{timestamp_name()}.mp4"
+            output_path = str(self.output_dir / output_filename)
+            
+            # Render via HyperFrames
+            rendered_path = self.hyperframes.render_from_plan(plan, output_path)
+            
+            result.output_path = rendered_path
+            result.success = True
+            
+            logger.info(f"   ✅ HyperFrames render complete: {rendered_path}")
+            
+        except Exception as e:
+            logger.error(f"   ❌ HyperFrames render failed: {e}")
             result.error = str(e)
         
         return result
